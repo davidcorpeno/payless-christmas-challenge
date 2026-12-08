@@ -2,53 +2,358 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Payless Christmas Challenge</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f5f5f5;
-      text-align: center;
-      color: #222;
-    }
-    header {
-      background: #d71920;
-      color: white;
-      padding: 28px 15px;
-    }
-    h1 { margin: 0; }
-    main { padding: 35px 20px; }
-    .card {
-      background: white;
-      padding: 25px;
-      border-radius: 16px;
-      max-width: 400px;
-      margin: auto;
-      box-shadow: 0 3px 12px #0002;
-    }
-    button {
-      background: #d71920;
-      color: white;
-      border: 0;
-      padding: 14px 25px;
-      border-radius: 10px;
-      font-size: 17px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payless Christmas Challenge 2026</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#102c23;color:#fff;text-align:center;
+}
+header{
+ background:#b51e2b;padding:25px 12px;
+ border-bottom:4px solid #e8bd55;
+}
+h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+main{max-width:600px;margin:auto;padding:18px}
+.card{
+ background:#fff;color:#222;border-radius:18px;
+ padding:23px;margin:15px 0;
+ box-shadow:0 5px 20px #0003;
+}
+input{
+ width:100%;padding:14px;margin:8px 0;
+ border:1px solid #ccc;border-radius:9px;font-size:17px;
+}
+button{
+ border:0;border-radius:10px;padding:14px 18px;
+ margin:6px;background:#b51e2b;color:white;
+ font-weight:bold;font-size:16px;cursor:pointer;
+}
+.green{background:#176b42}
+.gold{color:#b48624}
+.hidden{display:none}
+.question{font-size:22px;font-weight:bold;margin:20px 0}
+.option{
+ display:block;width:100%;background:#eee;color:#222;
+ text-align:left;margin:9px 0;padding:16px;
+}
+.option:disabled{opacity:.75}
+.timer{font-size:32px;color:#b51e2b;font-weight:bold}
+.code{font-size:36px;color:#b51e2b;font-weight:bold;letter-spacing:5px}
+table{width:100%;border-collapse:collapse;color:#222}
+td,th{padding:11px;border-bottom:1px solid #ddd}
+footer{padding:20px;color:#ddd}
+</style>
 </head>
+
 <body>
-  <header>
-    <h1>🎄 Payless Christmas Challenge</h1>
-    <p>¡La diversión comienza aquí!</p>
-  </header>
-  <main>
-    <div class="card">
-      <h2>Bienvenidos al Challenge</h2>
-      <p>Prepárate para competir, ganar puntos y celebrar la Navidad.</p>
-      <button>Comenzar</button>
-    </div>
-  </main>
+<header>
+<h1>🎄 PAYLESS CHRISTMAS CHALLENGE</h1>
+<p>¡24 participantes, un solo campeón!</p>
+</header>
+
+<main>
+
+<section id="inicio" class="card">
+<h2>🏆 ¡Bienvenidos!</h2>
+<p>Prepárate para demostrar cuánto sabes.</p>
+
+<button onclick="mostrar('crear')">CREAR CONCURSO</button>
+<button onclick="mostrar('entrar')">PARTICIPAR</button>
+</section>
+
+<section id="crear" class="card hidden">
+<h2>Crear concurso</h2>
+<input id="nombreAdmin" placeholder="Nombre del anfitrión">
+<button class="green" onclick="crearSala()">CREAR SALA</button>
+</section>
+
+<section id="entrar" class="card hidden">
+<h2>Unirse al concurso</h2>
+<input id="nombreJugador" placeholder="Tu nombre">
+<input id="codigoEntrada" placeholder="Código de sala">
+<button class="green" onclick="entrarSala()">ENTRAR</button>
+</section>
+
+<section id="juego" class="hidden">
+
+<div class="card">
+<p>CÓDIGO DEL CONCURSO</p>
+<div class="code" id="codigoSala"></div>
+<p id="estado">Esperando participantes...</p>
+<div id="controlAdmin" class="hidden">
+<button class="green" onclick="iniciarJuego()">INICIAR CONCURSO</button>
+</div>
+</div>
+
+<div id="zonaPregunta" class="card hidden">
+<p id="ronda">RONDA 1</p>
+<div class="timer" id="tiempo">20</div>
+<div class="question" id="pregunta"></div>
+<div id="respuestas"></div>
+<p id="mensaje"></p>
+<div id="controlSiguiente" class="hidden">
+<button class="green" onclick="siguiente()">SIGUIENTE PREGUNTA</button>
+</div>
+</div>
+
+<div class="card">
+<h2>🏅 CLASIFICACIÓN</h2>
+<div id="ranking">Esperando jugadores...</div>
+</div>
+
+</section>
+
+<section id="resultado" class="card hidden">
+<h1>🏆 ¡TENEMOS CAMPEÓN!</h1>
+<h2 class="gold" id="ganador"></h2>
+<p>¡Felicidades!</p>
+</section>
+
+<p id="error"></p>
+</main>
+
+<footer>PAYLESS · CHRISTMAS CHALLENGE 2026</footer>
+
+<script type="module">
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {getAuth,signInAnonymously}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+ getFirestore,doc,setDoc,getDoc,updateDoc,
+ collection,addDoc,onSnapshot,getDocs,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyA0YVIYZhrQDYCLJsSn144Za6mkgmX1ItE",
+ authDomain:"christmas-gift-153d3.firebaseapp.com",
+ projectId:"christmas-gift-153d3",
+ storageBucket:"christmas-gift-153d3.firebasestorage.app",
+ messagingSenderId:"257065281749",
+ appId:"1:257065281749:web:e2e13e8b28e5d44ac2da5c",
+ measurementId:"G-K8VY2LPWR6"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+let usuario=null;
+let codigo="";
+let admin=false;
+let indice=0;
+let reloj=null;
+let respondido=false;
+let unsubscribe=null;
+
+await signInAnonymously(auth);
+usuario=auth.currentUser;
+
+const preguntas=[
+["¿Qué día se celebra Navidad?",["24 diciembre","25 diciembre","31 diciembre","1 enero"],1],
+["¿Cómo se llama el reno de nariz roja?",["Rodolfo","Trueno","Cometa","Rayo"],0],
+["¿Qué se coloca en la punta del árbol?",["Una estrella","Un zapato","Una vela","Una caja"],0],
+["¿Qué personaje entrega regalos?",["Santa Claus","El conejo","Pinocho","Peter Pan"],0],
+["¿Qué colores representan la Navidad?",["Rojo y verde","Azul y gris","Negro y blanco","Morado y naranja"],0],
+["¿Cuántos días tiene una semana?",["5","6","7","8"],2],
+["¿Cuál es la capital de El Salvador?",["Santa Ana","San Salvador","San Miguel","Sonsonate"],1],
+["¿Cuál es el planeta rojo?",["Venus","Marte","Saturno","Júpiter"],1],
+["¿Qué animal es conocido como el mejor amigo del hombre?",["Gato","Perro","Caballo","Conejo"],1],
+["¿Cuántos meses tiene un año?",["10","11","12","13"],2],
+["¿Qué se coloca en las medias navideñas?",["Regalos","Flores","Agua","Libros"],0],
+["¿Qué noche es el 24 de diciembre?",["Nochebuena","Nochevieja","Noche de Reyes","Halloween"],0],
+["¿Qué planta se relaciona con los besos navideños?",["Muérdago","Rosa","Girasol","Lirio"],0],
+["¿Qué bebida es popular en Navidad?",["Chocolate caliente","Limonada","Agua helada","Refresco"],0],
+["¿Qué estrella ilumina la Tierra?",["La Luna","El Sol","Venus","Marte"],1],
+["¿Cuántos lados tiene un triángulo?",["2","3","4","5"],1],
+["¿En qué continente está El Salvador?",["Europa","Asia","América","África"],2],
+["¿Qué instrumento mide la temperatura?",["Regla","Termómetro","Balanza","Brújula"],1],
+["¿Qué sentido usamos para escuchar?",["Vista","Oído","Gusto","Tacto"],1],
+["¿Qué material se usa en muchas suelas de zapatos?",["Caucho","Vidrio","Papel","Cartón"],0],
+["¿Qué debemos revisar al comprar zapatos?",["El ajuste","Solo el color","La caja","El empaque"],0],
+["¿Qué parte del zapato toca el suelo?",["Suela","Empeine","Lengüeta","Plantilla"],0],
+["¿Qué se debe considerar al comprar zapatos infantiles?",["Ajuste adecuado","Solo el diseño","El color","La marca"],0],
+["¿Qué hace especial un regalo?",["La intención","El tamaño","El precio","La bolsa"],0],
+["¿Cuál es el mejor regalo navideño?",["Compartir en familia","Trabajar más","Dormir menos","Ninguno"],0]
+];
+
+const $=id=>document.getElementById(id);
+
+window.mostrar=id=>{
+ ["inicio","crear","entrar"].forEach(x=>$(x).classList.add("hidden"));
+ $(id).classList.remove("hidden");
+};
+
+function sala(){return doc(db,"rooms",codigo)}
+function jugadores(){return collection(db,"rooms",codigo,"players")}
+function respuestas(){return collection(db,"rooms",codigo,"answers")}
+
+function aviso(t){$("error").textContent=t}
+
+window.crearSala=async()=>{
+ try{
+  const nombre=$("nombreAdmin").value.trim();
+  if(!nombre)return aviso("Escribe tu nombre");
+  codigo=Math.random().toString(36).substring(2,8).toUpperCase();
+  admin=true;
+
+  await setDoc(sala(),{
+   adminUid:usuario.uid,
+   adminName:nombre,
+   status:"waiting",
+   current:0,
+   startedAt:0
+  });
+
+  await setDoc(doc(jugadores(),usuario.uid),{
+   name:nombre,score:0
+  });
+
+  abrirJuego();
+ }catch(e){aviso(e.message)}
+};
+
+window.entrarSala=async()=>{
+ try{
+  codigo=$("codigoEntrada").value.trim().toUpperCase();
+  const nombre=$("nombreJugador").value.trim();
+  if(!nombre||!codigo)return aviso("Completa tus datos");
+
+  const s=await getDoc(sala());
+  if(!s.exists())return aviso("Código incorrecto");
+
+  const ps=await getDocs(jugadores());
+  if(ps.size>=24)return aviso("Sala completa");
+
+  admin=false;
+  await setDoc(doc(jugadores(),usuario.uid),{
+   name:nombre,score:0
+  });
+
+  abrirJuego();
+ }catch(e){aviso(e.message)}
+};
+
+function abrirJuego(){
+ ["inicio","crear","entrar"].forEach(x=>$(x).classList.add("hidden"));
+ $("juego").classList.remove("hidden");
+ $("codigoSala").textContent=codigo;
+ $("controlAdmin").classList.toggle("hidden",!admin);
+
+ unsubscribe=onSnapshot(sala(),s=>{
+  if(!s.exists())return;
+  const d=s.data();
+  indice=d.current||0;
+
+  if(d.status==="playing")mostrarPregunta();
+  if(d.status==="finished")mostrarGanador();
+  if(d.status==="waiting")$("estado").textContent="Esperando participantes";
+ });
+
+ onSnapshot(jugadores(),s=>{
+  const lista=s.docs.map(d=>({id:d.id,...d.data()}));
+  lista.sort((a,b)=>b.score-a.score);
+  $("ranking").innerHTML="<table><tr><th>POS.</th><th>NOMBRE</th><th>PUNTOS</th></tr>"+
+  lista.map((p,i)=>`<tr><td>${i+1}</td><td>${p.name}</td><td>${p.score}</td></tr>`).join("")+"</table>";
+ });
+}
+
+window.iniciarJuego=async()=>{
+ await updateDoc(sala(),{
+  status:"playing",current:0,startedAt:Date.now()
+ });
+};
+
+function mostrarPregunta(){
+ $("zonaPregunta").classList.remove("hidden");
+ $("controlAdmin").classList.add("hidden");
+ $("ronda").textContent="RONDA "+(indice<10?1:indice<20?2:3);
+ $("pregunta").textContent=preguntas[indice][0];
+ $("respuestas").innerHTML="";
+ $("mensaje").textContent="";
+ $("controlSiguiente").classList.add("hidden");
+ respondido=false;
+
+ preguntas[indice][1].forEach((op,i)=>{
+  const b=document.createElement("button");
+  b.className="option";
+  b.textContent=String.fromCharCode(65+i)+". "+op;
+  b.onclick=()=>contestar(i,b);
+  b.disabled=admin;
+  $("respuestas").appendChild(b);
+ });
+
+ if(admin)$("controlSiguiente").classList.remove("hidden");
+ iniciarReloj();
+}
+
+async function contestar(i,b){
+ if(respondido)return;
+ respondido=true;
+ document.querySelectorAll(".option").forEach(x=>x.disabled=true);
+ const correcta=preguntas[indice][2];
+ const puntos=indice<10?1:indice<20?2:3;
+
+ if(i===correcta){
+  const ref=doc(jugadores(),usuario.uid);
+  const p=await getDoc(ref);
+  await updateDoc(ref,{score:(p.data().score||0)+puntos});
+  $("mensaje").textContent="¡Correcto! +"+puntos+" puntos 🎉";
+ }else{
+  $("mensaje").textContent="¡Seguimos! La próxima puede ser tuya.";
+ }
+
+ await addDoc(respuestas(),{
+  uid:usuario.uid,question:indice,choice:i,
+  correct:i===correcta
+ });
+}
+
+function iniciarReloj(){
+ clearInterval(reloj);
+ let t=20;
+ $("tiempo").textContent=t;
+ reloj=setInterval(async()=>{
+  t--;
+  $("tiempo").textContent=t;
+  if(t<=0){
+   clearInterval(reloj);
+   document.querySelectorAll(".option").forEach(x=>x.disabled=true);
+   if(admin)$("controlSiguiente").classList.remove("hidden");
+  }
+ },1000);
+}
+
+window.siguiente=async()=>{
+ clearInterval(reloj);
+ if(indice>=24){
+  await updateDoc(sala(),{status:"finished"});
+ }else{
+  await updateDoc(sala(),{
+   current:indice+1,
+   startedAt:Date.now()
+  });
+ }
+};
+
+function mostrarGanador(){
+ $("zonaPregunta").classList.add("hidden");
+ $("resultado").classList.remove("hidden");
+ getDocs(jugadores()).then(s=>{
+  const lista=s.docs.map(d=>d.data()).sort((a,b)=>b.score-a.score);
+  $("ganador").textContent=lista[0]?.name||"¡Campeón!";
+ });
+}
+
+</script>
 </body>
 </html>
